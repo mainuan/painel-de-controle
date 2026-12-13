@@ -260,6 +260,34 @@ void I18nTest::sidebarUsesTraditionalSetupOrder()
                      qPrintable(QStringLiteral("Unexpected sidebar item at row %1 on tab %2")
                                     .arg(row).arg(tabIndex)));
         }
+
+        // Night Light, Gamma and hardware-specific monitor controls belong
+        // to the Monitor entry; they must never become top-level sidebar rows.
+        const QStringList expectedMonitorModules{
+            QStringLiteral("kcm_kscreen"),
+            QStringLiteral("kcm_nightlight"),
+            QStringLiteral("kcm_kgamma")
+        };
+        const QStringList monitorModules = sidebar->item(0)->data(42).toStringList();
+        QCOMPARE(monitorModules.mid(0, expectedMonitorModules.size()),
+                 expectedMonitorModules);
+
+        const QStringList nestedMonitorOnlyModules{
+            QStringLiteral("kcm_nightlight"),
+            QStringLiteral("kcm_kgamma"),
+            QStringLiteral("kcm_touchscreen"),
+            QStringLiteral("kcm_tablet"),
+            QStringLiteral("kcm_wacomtablet")
+        };
+        for (int row = 1; row < sidebar->count(); ++row) {
+            const QStringList rowModules =
+                sidebar->item(row)->data(42).toStringList();
+            for (const QString &monitorModule : nestedMonitorOnlyModules) {
+                QVERIFY2(!rowModules.contains(monitorModule),
+                         qPrintable(QStringLiteral("Monitor module %1 leaked into sidebar row %2")
+                                        .arg(monitorModule).arg(row)));
+            }
+        }
     }
 }
 
