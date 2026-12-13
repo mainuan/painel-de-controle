@@ -1,3 +1,17 @@
+mainuan-painel-de-controle (1.1.5) resolute; urgency=medium
+
+  * Mantém Monitor como uma única entrada na lista principal do painel.
+  * Reúne a configuração de vídeo, Luz noturna e Gama na seção Monitor,
+    sem criar categorias independentes na barra lateral.
+  * Mantém as configurações de tela sensível ao toque e mesa digitalizadora
+    vinculadas à seção Monitor, condicionadas ao hardware e à sessão gráfica.
+  * Acrescenta testes de regressão para impedir que módulos de Monitor
+    apareçam como entradas independentes nos mapas de desktop e notebook.
+  * Inclui plasma-workspace no ambiente de teste de instalação para garantir
+    a presença do módulo de Luz noturna durante a validação do pacote.
+
+ -- ruscher <ruscher@gmail.com>  Sun, 13 Dec 2026 10:39:00 -0300
+
 mainuan-painel-de-controle (1.1.4) resolute; urgency=medium
 
   * Renomeia "Tela" para "Monitor" na interface em português brasileiro.

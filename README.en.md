@@ -25,7 +25,7 @@ Painel de Controle ("Control Panel") detects whether it is running on a desktop 
 ## Features
 
 - Shortcuts to mouse, keyboard, touchpad, audio, date and time, network, monitor, power, printers, removable storage, Bluetooth, digital cameras and webcam settings.
-- Monitor controls are ordered as display configuration, Night Light and Gamma. Touchscreen and graphics-tablet pages appear only when matching hardware and the relevant KDE module are detected; the tablet module follows the Wayland or X11 session.
+- The single Monitor entry groups display configuration, Night Light and Gamma in that order. Touchscreen and graphics-tablet settings remain part of Monitor and are included only when matching hardware and the relevant KDE module are detected; the tablet module follows the Wayland or X11 session.
 - The panel hides while a settings window is open and returns when it closes.
 - Keyboard shortcut **Meta+I**.
 
@@ -35,7 +35,7 @@ Preinstalled on the Mainuan ISO. To install manually, download the `mainuan-pain
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./mainuan-painel-de-controle_1.1.4_amd64.deb
+sudo apt install ./mainuan-painel-de-controle_1.1.5_amd64.deb
 ```
 
 ## Usage
