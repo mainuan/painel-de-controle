@@ -1,3 +1,22 @@
+mainuan-painel-de-controle (1.1.4) resolute; urgency=medium
+
+  * Renomeia "Tela" para "Monitor" na interface em português brasileiro.
+  * Organiza os controles de monitor nesta ordem: configuração de resolução,
+    taxa de atualização e escala; Luz noturna; Gama.
+  * Detecta mesas digitalizadoras e telas sensíveis ao toque pelas propriedades
+    de entrada publicadas pelo udev, sem depender do nome ou fabricante do
+    dispositivo.
+  * Exibe a configuração de tela sensível ao toque somente quando esse tipo
+    de dispositivo é detectado e o KCM correspondente está instalado.
+  * Exibe somente o módulo de mesa digitalizadora adequado à sessão: o KCM
+    do Plasma no Wayland ou o módulo Wacom no X11, quando os componentes
+    necessários são reconhecidos.
+  * Acrescenta testes para as propriedades udev, a seleção por Wayland/X11,
+    a ausência de dispositivos e a ordem dos controles.
+  * Atualiza a documentação em português e inglês.
+
+ -- ruscher <ruscher@gmail.com>  Sun, 13 Dec 2026 06:17:00 -0300
+
 mainuan-painel-de-controle (1.1.3) resolute; urgency=medium
 
   * Renomeia o pacote Debian para mainuan-painel-de-controle, mantendo o

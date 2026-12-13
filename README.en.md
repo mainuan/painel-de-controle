@@ -20,11 +20,12 @@ A visual control panel for KDE Plasma: click the part of the computer you want t
 
 ## About
 
-Painel de Controle ("Control Panel") detects whether it is running on a desktop computer or a notebook and displays the matching device map. The side list prioritizes Display/monitor, Microphone/speakers, Network and Internet/Wi-Fi, Keyboard, Printers and Bluetooth, in that order. Remaining settings follow alphabetically. Clicking a part of the picture (mouse, keyboard, display, speakers, network, printer, camera…) or the matching entry in the side list opens the related Plasma settings modules through `kcmshell6`. The Webcam entry starts `guvcview`. **Advanced Mode** opens the full System Settings.
+Painel de Controle ("Control Panel") detects whether it is running on a desktop computer or a notebook and displays the matching device map. The side list prioritizes Monitor, Microphones and speakers, Network and Internet/Wi-Fi, Keyboard, Printers and Bluetooth, in that order. Remaining settings follow alphabetically. Clicking a part of the picture (mouse, keyboard, display, speakers, network, printer, camera…) or the matching entry in the side list opens the related Plasma settings modules through `kcmshell6`. The Webcam entry starts `guvcview`. **Advanced Mode** opens the full System Settings.
 
 ## Features
 
-- Shortcuts to mouse, keyboard, touchpad, audio, date and time, network, display, power, printers, removable storage, Bluetooth, digital cameras and webcam settings.
+- Shortcuts to mouse, keyboard, touchpad, audio, date and time, network, monitor, power, printers, removable storage, Bluetooth, digital cameras and webcam settings.
+- Monitor controls are ordered as display configuration, Night Light and Gamma. Touchscreen and graphics-tablet pages appear only when matching hardware and the relevant KDE module are detected; the tablet module follows the Wayland or X11 session.
 - The panel hides while a settings window is open and returns when it closes.
 - Keyboard shortcut **Meta+I**.
 
@@ -34,7 +35,7 @@ Preinstalled on the Mainuan ISO. To install manually, download the `mainuan-pain
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./mainuan-painel-de-controle_1.1.3_amd64.deb
+sudo apt install ./mainuan-painel-de-controle_1.1.4_amd64.deb
 ```
 
 ## Usage

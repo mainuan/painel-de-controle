@@ -47,6 +47,32 @@ AppWindow::AppWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::AppWindo
         button->raise();
     }
 
+    // Monitor controls are ordered by everyday use. Hardware-specific pages are
+    // included only when udev detects the device and the matching KCM is installed.
+    const bool hasGraphicsTablet = SystemInfo::hasInputDeviceType(
+        SystemInfo::InputDeviceType::GraphicsTablet);
+    const bool hasTouchscreen = SystemInfo::hasInputDeviceType(
+        SystemInfo::InputDeviceType::Touchscreen);
+    const QString sessionType = SystemInfo::graphicsSessionType();
+
+    QStringList installedInputKcms;
+    if (hasGraphicsTablet || hasTouchscreen) {
+        installedInputKcms = SystemInfo::availableKcms();
+    }
+    const bool hasXsetwacom = hasGraphicsTablet
+        && sessionType == QStringLiteral("x11")
+        && SystemInfo::hasXsetwacomDevice();
+    const QStringList monitorModules = SystemInfo::monitorKcms(
+        sessionType, hasGraphicsTablet, hasTouchscreen, installedInputKcms, hasXsetwacom);
+
+    // Both the desktop and notebook maps contain a Monitor hotspot.
+    for (QPushButton *button : ui->tabWidget->findChildren<QPushButton *>()) {
+        const QStringList modules = button->property("kcms").toStringList();
+        if (modules.contains(QStringLiteral("kcm_kscreen"))) {
+            button->setProperty("kcms", monitorModules);
+        }
+    }
+
     // The device view is selected from SMBIOS chassis information, with a
     // battery-presence fallback on hardware whose firmware omits that field.
     if (auto *tabBar = ui->tabWidget->findChild<QTabBar *>()) {
