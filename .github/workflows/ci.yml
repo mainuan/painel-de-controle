@@ -39,7 +39,7 @@ jobs:
         rm -rf "$build"
       # Optional modules (Suggests) so that every KCM the panel opens is present;
       # kio-extras (kcm_proxy, kcm_netpref) is a Recommends that APT skipped here.
-      extra-install-packages: kamera kde-config-tablet kgamma kio-audiocd kio-extras
+      extra-install-packages: kamera kde-config-tablet kgamma kio-audiocd kio-extras plasma-workspace
       smoke-command: |
         set -euo pipefail
         cd "$HOME"
