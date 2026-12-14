@@ -28,9 +28,12 @@ private slots:
 
 private:
     Ui::AppWindow *ui;
-    // Virtual so the interaction test can intercept launches without starting
-    // external configuration modules; kept private in the production API.
+    // Virtual launch hooks let interaction tests verify routing without
+    // launching external configuration processes.
     virtual void callKCMs(QString title, QString iconName, QStringList kcms);
+    virtual int executeSystemSettings(const QStringList &arguments);
+
+    void openSystemSettings(const QStringList &arguments);
 
     const int KCMS  = 42;
 };

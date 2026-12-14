@@ -1,3 +1,18 @@
+mainuan-painel-de-controle (1.1.6) resolute; urgency=medium
+
+  * Faz a área clicável da ilustração do monitor abrir diretamente
+    systemsettings em kcm_kscreen, a página principal de vídeo para resolução,
+    escala, orientação e taxa de atualização.
+  * Mantém o item Monitor do menu lateral com o comportamento anterior,
+    abrindo os módulos agrupados por meio de kcmshell6.
+  * Aguarda o fechamento efetivo do Configurações do Sistema antes de
+    reapresentar o Painel de Controle, inclusive quando uma instância
+    já está aberta e recebe a solicitação via D-Bus.
+  * Acrescenta testes de interação para os mapas de desktop e notebook,
+    verificando o destino do clique na ilustração e a separação do menu lateral.
+
+ -- ruscher <ruscher@gmail.com>  Sun, 13 Dec 2026 22:52:00 -0300
+
 mainuan-painel-de-controle (1.1.5) resolute; urgency=medium
 
   * Mantém Monitor como uma única entrada na lista principal do painel.

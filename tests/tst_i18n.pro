@@ -1,6 +1,6 @@
 # i18n test: builds the real AppWindow and checks its labels per language.
 # Use tests/run-i18n-tests.sh, which also builds the catalogs.
-QT += core gui widgets testlib
+QT += core gui dbus widgets testlib
 CONFIG += c++17 testcase no_testcase_installs
 TARGET = tst_i18n
 

@@ -8,9 +8,42 @@
 #include <QFrame>
 #include <QAbstractItemView>
 #include <QTabBar>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusReply>
+#include <QDBusServiceWatcher>
+#include <QEventLoop>
 #include <algorithm>
 
 static QString withoutMnemonic(const QString &text);
+
+namespace {
+
+void waitForSystemSettingsToClose()
+{
+    // KDE System Settings uses KDBusService::Unique and registers this name.
+    // A second invocation forwards its module request to the existing window
+    // and exits immediately, so waiting only for QProcess is not sufficient.
+    const QString serviceName = QStringLiteral("org.kde.systemsettings");
+    const QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected() || !bus.interface()) {
+        return;
+    }
+
+    QDBusServiceWatcher watcher(
+        serviceName, bus, QDBusServiceWatcher::WatchForUnregistration);
+    QEventLoop waitLoop;
+    QObject::connect(&watcher, &QDBusServiceWatcher::serviceUnregistered,
+                     &waitLoop, &QEventLoop::quit);
+
+    const QDBusReply<bool> registered =
+        bus.interface()->isServiceRegistered(serviceName);
+    if (registered.isValid() && registered.value()) {
+        waitLoop.exec();
+    }
+}
+
+} // namespace
 
 AppWindow::AppWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::AppWindow){
     ui->setupUi(this);
@@ -136,8 +169,16 @@ void AppWindow::callKCMs(QString title, QString iconName, QStringList kcms) {
 
 void AppWindow::hotspotClick() {
     QPushButton *sender = qobject_cast<QPushButton*>(QObject::sender());
+    const QStringList kcms = sender->property("kcms").toStringList();
 
-    callKCMs(withoutMnemonic(sender->text()),sender->icon().name(),sender->property("kcms").toStringList());
+    // The monitor illustration opens the full System Settings display page.
+    // The sidebar continues to use callKCMs() and its grouped Monitor modules.
+    if (kcms.contains(QStringLiteral("kcm_kscreen"))) {
+        openSystemSettings({QStringLiteral("kcm_kscreen")});
+        return;
+    }
+
+    callKCMs(withoutMnemonic(sender->text()), sender->icon().name(), kcms);
 }
 
 void AppWindow::on_sidebar_itemActivated(QListWidgetItem *item) {
@@ -204,12 +245,23 @@ void AppWindow::on_tabWidget_currentChanged(int index) {
 }
 
 
-void AppWindow::on_callSystemSettings_clicked() {
+int AppWindow::executeSystemSettings(const QStringList &arguments) {
+    return QProcess::execute(QStringLiteral("systemsettings"), arguments);
+}
+
+void AppWindow::openSystemSettings(const QStringList &arguments) {
     this->hide();
 
-    QProcess p;
-    p.waitForFinished(-1);
-    p.execute("systemsettings",QStringList());
+    const int exitCode = executeSystemSettings(arguments);
+    if (exitCode >= 0) {
+        waitForSystemSettingsToClose();
+    }
 
     this->show();
+    ui->sidebar->clearSelection();
+    ui->sidebar->clearFocus();
+}
+
+void AppWindow::on_callSystemSettings_clicked() {
+    openSystemSettings({});
 }

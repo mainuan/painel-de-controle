@@ -31,8 +31,19 @@ public:
     int activationCount = 0;
     QString activatedTitle;
     QStringList activatedKcms;
+    int systemSettingsCalls = 0;
+    QStringList systemSettingsArguments;
+    bool systemSettingsWasHidden = false;
 
 protected:
+    int executeSystemSettings(const QStringList &arguments) override
+    {
+        ++systemSettingsCalls;
+        systemSettingsArguments = arguments;
+        systemSettingsWasHidden = isHidden();
+        return 0;
+    }
+
     void callKCMs(QString title, QString, QStringList kcms) override
     {
         ++activationCount;
@@ -51,6 +62,7 @@ private slots:
     void inputDeviceDetectionReadsUdevProperties();
     void monitorKcmSelectionFollowsHardwareAndSession();
     void notebookDisplayShortcutIsAvailable();
+    void monitorIllustrationOpensSystemSettingsDisplayPage();
     void sidebarUsesTraditionalSetupOrder();
     void sidebarSupportsKeyboardActivation();
     void kcmIdentifiersAreNotTranslated();
@@ -230,6 +242,41 @@ void I18nTest::notebookDisplayShortcutIsAvailable()
     QCOMPARE(monitorKcms.mid(0, 3), firstThree);
 }
 
+void I18nTest::monitorIllustrationOpensSystemSettingsDisplayPage()
+{
+    TestableAppWindow window;
+    window.show();
+
+    auto *tabs = window.findChild<QTabWidget *>(QStringLiteral("tabWidget"));
+    QVERIFY(tabs);
+
+    // Both desktop and notebook illustrations use the same direct shortcut.
+    for (int tabIndex = 0; tabIndex < tabs->count(); ++tabIndex) {
+        tabs->setCurrentIndex(tabIndex);
+        QWidget *tab = tabs->widget(tabIndex);
+        QVERIFY(tab);
+
+        QPushButton *monitorHotspot = nullptr;
+        for (QPushButton *button : tab->findChildren<QPushButton *>()) {
+            if (button->property("kcms").toStringList().contains(
+                    QStringLiteral("kcm_kscreen"))) {
+                monitorHotspot = button;
+                break;
+            }
+        }
+        QVERIFY2(monitorHotspot,
+                 qPrintable(QStringLiteral("Monitor hotspot missing from map %1").arg(tabIndex)));
+
+        QTest::mouseClick(monitorHotspot, Qt::LeftButton);
+        QCOMPARE(window.systemSettingsCalls, tabIndex + 1);
+        QCOMPARE(window.systemSettingsArguments,
+                 QStringList{QStringLiteral("kcm_kscreen")});
+        QVERIFY(window.systemSettingsWasHidden);
+        QVERIFY(window.isVisible());
+        QCOMPARE(window.activationCount, 0);
+    }
+}
+
 void I18nTest::sidebarUsesTraditionalSetupOrder()
 {
     AppWindow window;
@@ -311,9 +358,11 @@ void I18nTest::sidebarSupportsKeyboardActivation()
     QCOMPARE(window.activationCount, 1);
     QCOMPARE(window.activatedTitle, item->text());
     QCOMPARE(window.activatedKcms, item->data(42).toStringList());
+    QCOMPARE(window.systemSettingsCalls, 0);
 
     QTest::keyClick(sidebar, Qt::Key_Enter);
     QCOMPARE(window.activationCount, 2);
+    QCOMPARE(window.systemSettingsCalls, 0);
 }
 
 void I18nTest::kcmIdentifiersAreNotTranslated()
