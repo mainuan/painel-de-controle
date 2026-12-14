@@ -45,7 +45,7 @@ msgstr "Câmeras digitais"
 
 #: appwindow.ui
 msgid "Display"
-msgstr "Tela"
+msgstr "Monitor"
 
 #: appwindow.ui
 msgid "Keyboard"

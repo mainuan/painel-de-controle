@@ -20,7 +20,7 @@ Painel de controle visual para o KDE Plasma: clique na parte do computador que q
 
 ## O que é
 
-O Painel de Controle identifica automaticamente se está em um computador de mesa ou notebook e exibe o mapa correspondente. O menu lateral prioriza Tela/monitor, Microfone/alto-falante, Rede e Internet/Wi-Fi, Teclado, Impressora e Bluetooth, nessa ordem. As demais opções aparecem depois, em ordem alfabética. Clicar numa parte da imagem (mouse, teclado, tela, alto-falantes, rede, impressora, câmera…) ou no item correspondente da lista lateral abre os módulos de configuração do Plasma ligados a ela, pelo `kcmshell6`.
+O Painel de Controle identifica automaticamente se está em um computador de mesa ou notebook e exibe o mapa correspondente. O menu lateral prioriza Monitor, Microfones e alto-falantes, Rede e Internet/Wi-Fi, Teclado, Impressoras e Bluetooth, nessa ordem. As demais opções aparecem depois, em ordem alfabética. Clicar na ilustração do monitor abre as Configurações do Sistema diretamente na página principal de vídeo (`kcm_kscreen`). Os demais pontos da ilustração e as opções do menu lateral abrem os módulos do Plasma pelo `kcmshell6`; assim, o item Monitor da lista lateral mantém a abertura agrupada dos módulos relacionados.
 
 É um atalho para quem prefere achar as configurações pelo dispositivo, não pelo nome do módulo. O **Modo avançado** abre as Configurações do Sistema completas.
 
@@ -34,7 +34,7 @@ O Painel de Controle identifica automaticamente se está em um computador de mes
 | Microfones e alto-falantes | `kcm_pulseaudio`, `kcm_audiocd` |
 | Data e hora | `kcm_clock`, `kcm_regionandlang`, `kcmspellchecking`, `kcm_nighttime` |
 | Rede, Wi-Fi e Internet | `kcm_networkmanagement`, `kcm_proxy`, `kcm_cellular_network`, `kcm_netpref` |
-| Tela | `kcm_kscreen`, `kcm_nightlight`, `kcm_kgamma`, `kcm_touchscreen`, `kcm_wacomtablet`, `kcm_tablet` |
+| Monitor | `kcm_kscreen` (resolução e escala), `kcm_nightlight` (Luz noturna) e `kcm_kgamma` (Gama); módulos de toque e mesa digitalizadora são condicionais |
 | Energia | `kcm_energyinfo`, `kcm_mobile_power` |
 | Impressoras | `kcm_printer_manager` |
 | Armazenamento removível | `kcm_device_automounter`, `kcm_solid_actions` |
@@ -52,10 +52,10 @@ O Painel de Controle já vem instalado na ISO do Mainuan. Para instalar manualme
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./mainuan-painel-de-controle_1.1.3_amd64.deb
+sudo apt install ./mainuan-painel-de-controle_1.1.4_amd64.deb
 ```
 
-Alguns módulos vêm de pacotes opcionais. Para ter todos: `sudo apt install kamera kde-config-tablet kgamma kio-audiocd kio-extras`.
+Alguns módulos vêm de pacotes opcionais. Para ter todos: `sudo apt install kamera kde-config-tablet kgamma kio-audiocd kio-extras`. A opção de tela sensível ao toque só aparece quando esse dispositivo é detectado. A mesa digitalizadora só aparece quando detectada e acompanhada do módulo compatível com a sessão Wayland ou X11.
 
 ## Uso
 
@@ -98,7 +98,7 @@ mkdir build && cd build
 qmake6 ../PainelControle.pro "QMAKE_CXXFLAGS+=-Wall -Wextra" && make -j2
 cd .. && QT_QPA_PLATFORM=offscreen tests/run-i18n-tests.sh "$PWD/build/tests"   # pt_BR, en e C
 dpkg-buildpackage -us -uc -b
-lintian --fail-on error ../mainuan-painel-de-controle_1.1.3_amd64.deb
+lintian --fail-on error ../mainuan-painel-de-controle_1.1.4_amd64.deb
 ```
 
 O CI falha com qualquer aviso de compilação no código do projeto e se o teste de tradução for pulado. Depois, instala o `.deb` num Ubuntu 26.04 limpo, confere que o `kcmshell6` lista todos os módulos que o painel abre, inicia a janela real (offscreen) e remove e expurga o pacote. A Release só é publicada por tag `v<versão>` igual à de `debian/changelog` e nunca substitui uma Release existente.

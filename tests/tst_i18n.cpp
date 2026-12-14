@@ -11,12 +11,15 @@
 #include <KLocalizedString>
 
 #include <QApplication>
+#include <QDir>
+#include <QFile>
 #include <QListWidget>
 #include <QLabel>
 #include <QPushButton>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTest>
+#include <QTemporaryDir>
 
 #include <clocale>
 
@@ -28,8 +31,19 @@ public:
     int activationCount = 0;
     QString activatedTitle;
     QStringList activatedKcms;
+    int systemSettingsCalls = 0;
+    QStringList systemSettingsArguments;
+    bool systemSettingsWasHidden = false;
 
 protected:
+    int executeSystemSettings(const QStringList &arguments) override
+    {
+        ++systemSettingsCalls;
+        systemSettingsArguments = arguments;
+        systemSettingsWasHidden = isHidden();
+        return 0;
+    }
+
     void callKCMs(QString title, QString, QStringList kcms) override
     {
         ++activationCount;
@@ -45,7 +59,10 @@ class I18nTest final : public QObject
 private slots:
     void windowUsesExpectedLanguage();
     void chassisDetectionRecognizesPortableTypes();
+    void inputDeviceDetectionReadsUdevProperties();
+    void monitorKcmSelectionFollowsHardwareAndSession();
     void notebookDisplayShortcutIsAvailable();
+    void monitorIllustrationOpensSystemSettingsDisplayPage();
     void sidebarUsesTraditionalSetupOrder();
     void sidebarSupportsKeyboardActivation();
     void kcmIdentifiersAreNotTranslated();
@@ -111,6 +128,92 @@ void I18nTest::chassisDetectionRecognizesPortableTypes()
     }
 }
 
+void I18nTest::inputDeviceDetectionReadsUdevProperties()
+{
+    QTemporaryDir temporaryDirectory;
+    QVERIFY(temporaryDirectory.isValid());
+
+    const QString sysfs = temporaryDirectory.filePath(QStringLiteral("sys/class/input"));
+    const QString udev = temporaryDirectory.filePath(QStringLiteral("run/udev/data"));
+    QVERIFY(QDir().mkpath(sysfs + QStringLiteral("/event0")));
+    QVERIFY(QDir().mkpath(sysfs + QStringLiteral("/event1")));
+    QVERIFY(QDir().mkpath(udev));
+
+    auto writeFile = [](const QString &path, const QByteArray &contents) {
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            return false;
+        }
+        return file.write(contents) == contents.size();
+    };
+
+    QVERIFY(writeFile(sysfs + QStringLiteral("/event0/dev"), "13:64\n"));
+    QVERIFY(writeFile(sysfs + QStringLiteral("/event1/dev"), "13:65\n"));
+    QVERIFY(writeFile(udev + QStringLiteral("/c13:64"),
+                      "E:ID_INPUT=1\nE:ID_INPUT_TABLET=1\n"));
+    QVERIFY(writeFile(udev + QStringLiteral("/c13:65"),
+                      "E:ID_INPUT=1\nE:ID_INPUT_TOUCHSCREEN=1\n"));
+
+    QVERIFY(SystemInfo::hasInputDeviceType(
+        SystemInfo::InputDeviceType::GraphicsTablet, sysfs, udev));
+    QVERIFY(SystemInfo::hasInputDeviceType(
+        SystemInfo::InputDeviceType::Touchscreen, sysfs, udev));
+
+    QVERIFY(writeFile(udev + QStringLiteral("/c13:65"),
+                      "E:ID_INPUT=1\nE:ID_INPUT_TOUCHSCREEN=0\n"));
+    QVERIFY(!SystemInfo::hasInputDeviceType(
+        SystemInfo::InputDeviceType::Touchscreen, sysfs, udev));
+}
+
+void I18nTest::monitorKcmSelectionFollowsHardwareAndSession()
+{
+    const QStringList installed{
+        QStringLiteral("kcm_kscreen"),
+        QStringLiteral("kcm_nightlight"),
+        QStringLiteral("kcm_kgamma"),
+        QStringLiteral("kcm_touchscreen"),
+        QStringLiteral("kcm_tablet"),
+        QStringLiteral("kcm_wacomtablet")
+    };
+    const QStringList basic{
+        QStringLiteral("kcm_kscreen"),
+        QStringLiteral("kcm_nightlight"),
+        QStringLiteral("kcm_kgamma")
+    };
+
+    QStringList expected = basic;
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("wayland"), false, false, installed, false),
+             expected);
+
+    expected = basic;
+    expected.append(QStringLiteral("kcm_tablet"));
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("wayland"), true, false, installed, false),
+             expected);
+
+    expected = basic;
+    expected.append(QStringLiteral("kcm_wacomtablet"));
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("x11"), true, false, installed, true),
+             expected);
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("x11"), true, false, installed, false),
+             basic);
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("unknown"), true, false, installed, false),
+             basic);
+
+    expected = basic;
+    expected.append(QStringLiteral("kcm_touchscreen"));
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("wayland"), false, true, installed, false),
+             expected);
+
+    expected = basic;
+    expected.append(QStringLiteral("kcm_touchscreen"));
+    expected.append(QStringLiteral("kcm_tablet"));
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("wayland"), true, true, installed, false),
+             expected);
+    QCOMPARE(SystemInfo::monitorKcms(QStringLiteral("wayland"), true, true,
+                                     {QStringLiteral("kcm_kscreen")}, false),
+             basic);
+}
+
 void I18nTest::notebookDisplayShortcutIsAvailable()
 {
     AppWindow window;
@@ -130,8 +233,48 @@ void I18nTest::notebookDisplayShortcutIsAvailable()
     QVERIFY(sidebar->count() > 0);
 
     const bool pt = qEnvironmentVariable("PAINEL_CONTROLE_EXPECTED_LANGUAGE") == QLatin1String("pt_BR");
-    QCOMPARE(sidebar->item(0)->text(), pt ? QStringLiteral("Tela") : QStringLiteral("Display"));
-    QVERIFY(sidebar->item(0)->data(42).toStringList().contains(QStringLiteral("kcm_kscreen")));
+    QCOMPARE(sidebar->item(0)->text(), pt ? QStringLiteral("Monitor") : QStringLiteral("Display"));
+    const QStringList monitorKcms = sidebar->item(0)->data(42).toStringList();
+    QVERIFY(monitorKcms.contains(QStringLiteral("kcm_kscreen")));
+    const QStringList firstThree{QStringLiteral("kcm_kscreen"),
+                                 QStringLiteral("kcm_nightlight"),
+                                 QStringLiteral("kcm_kgamma")};
+    QCOMPARE(monitorKcms.mid(0, 3), firstThree);
+}
+
+void I18nTest::monitorIllustrationOpensSystemSettingsDisplayPage()
+{
+    TestableAppWindow window;
+    window.show();
+
+    auto *tabs = window.findChild<QTabWidget *>(QStringLiteral("tabWidget"));
+    QVERIFY(tabs);
+
+    // Both desktop and notebook illustrations use the same direct shortcut.
+    for (int tabIndex = 0; tabIndex < tabs->count(); ++tabIndex) {
+        tabs->setCurrentIndex(tabIndex);
+        QWidget *tab = tabs->widget(tabIndex);
+        QVERIFY(tab);
+
+        QPushButton *monitorHotspot = nullptr;
+        for (QPushButton *button : tab->findChildren<QPushButton *>()) {
+            if (button->property("kcms").toStringList().contains(
+                    QStringLiteral("kcm_kscreen"))) {
+                monitorHotspot = button;
+                break;
+            }
+        }
+        QVERIFY2(monitorHotspot,
+                 qPrintable(QStringLiteral("Monitor hotspot missing from map %1").arg(tabIndex)));
+
+        QTest::mouseClick(monitorHotspot, Qt::LeftButton);
+        QCOMPARE(window.systemSettingsCalls, tabIndex + 1);
+        QCOMPARE(window.systemSettingsArguments,
+                 QStringList{QStringLiteral("kcm_kscreen")});
+        QVERIFY(window.systemSettingsWasHidden);
+        QVERIFY(window.isVisible());
+        QCOMPARE(window.activationCount, 0);
+    }
 }
 
 void I18nTest::sidebarUsesTraditionalSetupOrder()
@@ -164,6 +307,34 @@ void I18nTest::sidebarUsesTraditionalSetupOrder()
                      qPrintable(QStringLiteral("Unexpected sidebar item at row %1 on tab %2")
                                     .arg(row).arg(tabIndex)));
         }
+
+        // Night Light, Gamma and hardware-specific monitor controls belong
+        // to the Monitor entry; they must never become top-level sidebar rows.
+        const QStringList expectedMonitorModules{
+            QStringLiteral("kcm_kscreen"),
+            QStringLiteral("kcm_nightlight"),
+            QStringLiteral("kcm_kgamma")
+        };
+        const QStringList monitorModules = sidebar->item(0)->data(42).toStringList();
+        QCOMPARE(monitorModules.mid(0, expectedMonitorModules.size()),
+                 expectedMonitorModules);
+
+        const QStringList nestedMonitorOnlyModules{
+            QStringLiteral("kcm_nightlight"),
+            QStringLiteral("kcm_kgamma"),
+            QStringLiteral("kcm_touchscreen"),
+            QStringLiteral("kcm_tablet"),
+            QStringLiteral("kcm_wacomtablet")
+        };
+        for (int row = 1; row < sidebar->count(); ++row) {
+            const QStringList rowModules =
+                sidebar->item(row)->data(42).toStringList();
+            for (const QString &monitorModule : nestedMonitorOnlyModules) {
+                QVERIFY2(!rowModules.contains(monitorModule),
+                         qPrintable(QStringLiteral("Monitor module %1 leaked into sidebar row %2")
+                                        .arg(monitorModule).arg(row)));
+            }
+        }
     }
 }
 
@@ -187,9 +358,11 @@ void I18nTest::sidebarSupportsKeyboardActivation()
     QCOMPARE(window.activationCount, 1);
     QCOMPARE(window.activatedTitle, item->text());
     QCOMPARE(window.activatedKcms, item->data(42).toStringList());
+    QCOMPARE(window.systemSettingsCalls, 0);
 
     QTest::keyClick(sidebar, Qt::Key_Enter);
     QCOMPARE(window.activationCount, 2);
+    QCOMPARE(window.systemSettingsCalls, 0);
 }
 
 void I18nTest::kcmIdentifiersAreNotTranslated()

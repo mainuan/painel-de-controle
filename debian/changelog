@@ -1,3 +1,24 @@
+mainuan-painel-de-controle (1.1.4) resolute; urgency=medium
+
+  * Renomeia "Tela" para "Monitor" na interface em português brasileiro e
+    reúne resolução, taxa de atualização, escala, Luz noturna e Gama em uma
+    única seção, nessa ordem.
+  * Detecta telas sensíveis ao toque e mesas digitalizadoras pelas propriedades
+    udev; inclui seus módulos somente quando o hardware e o KCM correspondente
+    estão disponíveis, selecionando o módulo de mesa digitalizadora conforme
+    a sessão Wayland ou X11.
+  * Faz a área clicável da ilustração do monitor abrir diretamente as
+    Configurações do Sistema em kcm_kscreen, enquanto o item Monitor do menu
+    lateral continua abrindo os módulos agrupados por meio de kcmshell6.
+  * Mantém o painel oculto até o fechamento efetivo das Configurações do
+    Sistema, inclusive quando uma instância já aberta recebe a solicitação
+    via D-Bus.
+  * Acrescenta testes de detecção de hardware, seleção de módulos por sessão,
+    organização do menu e interação nos mapas de desktop e notebook.
+  * Atualiza documentação, manual e ambiente de teste de instalação.
+
+ -- ruscher <ruscher@gmail.com>  Mon, 14 Dec 2026 22:00:00 -0300
+
 mainuan-painel-de-controle (1.1.3) resolute; urgency=medium
 
   * Renomeia o pacote Debian para mainuan-painel-de-controle, mantendo o
