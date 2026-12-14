@@ -1,50 +1,23 @@
-mainuan-painel-de-controle (1.1.6) resolute; urgency=medium
-
-  * Faz a área clicável da ilustração do monitor abrir diretamente
-    systemsettings em kcm_kscreen, a página principal de vídeo para resolução,
-    escala, orientação e taxa de atualização.
-  * Mantém o item Monitor do menu lateral com o comportamento anterior,
-    abrindo os módulos agrupados por meio de kcmshell6.
-  * Aguarda o fechamento efetivo do Configurações do Sistema antes de
-    reapresentar o Painel de Controle, inclusive quando uma instância
-    já está aberta e recebe a solicitação via D-Bus.
-  * Acrescenta testes de interação para os mapas de desktop e notebook,
-    verificando o destino do clique na ilustração e a separação do menu lateral.
-
- -- ruscher <ruscher@gmail.com>  Sun, 13 Dec 2026 22:52:00 -0300
-
-mainuan-painel-de-controle (1.1.5) resolute; urgency=medium
-
-  * Mantém Monitor como uma única entrada na lista principal do painel.
-  * Reúne a configuração de vídeo, Luz noturna e Gama na seção Monitor,
-    sem criar categorias independentes na barra lateral.
-  * Mantém as configurações de tela sensível ao toque e mesa digitalizadora
-    vinculadas à seção Monitor, condicionadas ao hardware e à sessão gráfica.
-  * Acrescenta testes de regressão para impedir que módulos de Monitor
-    apareçam como entradas independentes nos mapas de desktop e notebook.
-  * Inclui plasma-workspace no ambiente de teste de instalação para garantir
-    a presença do módulo de Luz noturna durante a validação do pacote.
-
- -- ruscher <ruscher@gmail.com>  Sun, 13 Dec 2026 10:39:00 -0300
-
 mainuan-painel-de-controle (1.1.4) resolute; urgency=medium
 
-  * Renomeia "Tela" para "Monitor" na interface em português brasileiro.
-  * Organiza os controles de monitor nesta ordem: configuração de resolução,
-    taxa de atualização e escala; Luz noturna; Gama.
-  * Detecta mesas digitalizadoras e telas sensíveis ao toque pelas propriedades
-    de entrada publicadas pelo udev, sem depender do nome ou fabricante do
-    dispositivo.
-  * Exibe a configuração de tela sensível ao toque somente quando esse tipo
-    de dispositivo é detectado e o KCM correspondente está instalado.
-  * Exibe somente o módulo de mesa digitalizadora adequado à sessão: o KCM
-    do Plasma no Wayland ou o módulo Wacom no X11, quando os componentes
-    necessários são reconhecidos.
-  * Acrescenta testes para as propriedades udev, a seleção por Wayland/X11,
-    a ausência de dispositivos e a ordem dos controles.
-  * Atualiza a documentação em português e inglês.
+  * Renomeia "Tela" para "Monitor" na interface em português brasileiro e
+    reúne resolução, taxa de atualização, escala, Luz noturna e Gama em uma
+    única seção, nessa ordem.
+  * Detecta telas sensíveis ao toque e mesas digitalizadoras pelas propriedades
+    udev; inclui seus módulos somente quando o hardware e o KCM correspondente
+    estão disponíveis, selecionando o módulo de mesa digitalizadora conforme
+    a sessão Wayland ou X11.
+  * Faz a área clicável da ilustração do monitor abrir diretamente as
+    Configurações do Sistema em kcm_kscreen, enquanto o item Monitor do menu
+    lateral continua abrindo os módulos agrupados por meio de kcmshell6.
+  * Mantém o painel oculto até o fechamento efetivo das Configurações do
+    Sistema, inclusive quando uma instância já aberta recebe a solicitação
+    via D-Bus.
+  * Acrescenta testes de detecção de hardware, seleção de módulos por sessão,
+    organização do menu e interação nos mapas de desktop e notebook.
+  * Atualiza documentação, manual e ambiente de teste de instalação.
 
- -- ruscher <ruscher@gmail.com>  Sun, 13 Dec 2026 06:17:00 -0300
+ -- ruscher <ruscher@gmail.com>  Mon, 14 Dec 2026 22:00:00 -0300
 
 mainuan-painel-de-controle (1.1.3) resolute; urgency=medium
 
